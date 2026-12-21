@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
+import { t } from './ui-i18n.js?v=1';
+
 export function draftCloud(request, post, onChange) {
   const localKey = 'luna-translations-drafts-v1';
   let owner = null;
@@ -14,7 +16,7 @@ export function draftCloud(request, post, onChange) {
   }
   function persist() {
     try { localStorage.setItem(owner ? localKey + ':' + owner : localKey, JSON.stringify(drafts)); }
-    catch { onChange('浏览器无法保存本地草稿。'); }
+    catch { onChange(t('error.localStorageFailed')); }
   }
 
   function queue(project, locale, edits) {
@@ -23,7 +25,7 @@ export function draftCloud(request, post, onChange) {
     const version = generation;
     const accountID = owner;
     const task = (writes.get(key) ?? ready).catch(() => {}).then(async () => {
-      if (version !== generation) throw new Error('登录账户已变更。');
+      if (version !== generation) throw new Error(t('error.accountChanged'));
       await ready;
       const { revision } = await post('/api/drafts', { project, locale, edits, accountID, revision: revisions[key] ?? null });
       if (version === generation) revisions[key] = revision;

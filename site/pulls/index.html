@@ -4,63 +4,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>翻译 PR · Luna Launcher</title>
+  <title data-i18n="page.pullsTitle">翻译 PR · Luna Launcher</title>
   <link rel="stylesheet" href="/workbench.css">
   <link rel="stylesheet" href="/pulls/pulls.css?v=3">
-  <script type="module" src="/pulls/pulls.js?v=4"></script>
+  <script type="module" src="/pulls/pulls.js?v=5"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">◐</span><span>Luna Launcher</span><span class="brand-section">翻译 PR</span></div>
-    <nav aria-label="项目链接">
-      <a href="/">翻译工作台</a>
-      <a id="login" class="button" href="/api/auth/login" hidden>登录 GitHub</a>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◐</span><span>Luna Launcher</span><span class="brand-section" data-i18n="brand.pullsSection">翻译 PR</span></div>
+    <nav data-i18n-aria-label="nav.label" aria-label="项目链接">
+      <a href="/" data-i18n="nav.workbench">翻译工作台</a>
+      <select id="ui-lang" data-i18n-aria-label="nav.uiLang" aria-label="界面语言"></select>
+      <a id="login" class="button" href="/api/auth/login" data-i18n="nav.login" hidden>登录 GitHub</a>
       <span id="identity" hidden></span>
     </nav>
   </header>
   <main class="pulls">
-    <a id="back" href="/pulls/" hidden>← 全部 PR</a>
+    <a id="back" href="/pulls/" data-i18n="pulls.backAll" hidden>← 全部 PR</a>
     <p id="notice" class="notice" role="status" hidden></p>
     <section id="list" hidden>
-      <h1>翻译 PR</h1>
+      <h1 data-i18n="pulls.heading">翻译 PR</h1>
       <div class="pull-toolbar">
-        <label>状态 <select id="state"><option value="open">开放中</option><option value="closed">已关闭 / 已合并</option><option value="all">全部</option></select></label>
-        <form id="find"><label for="number" class="sr-only">PR 编号</label><input id="number" type="number" min="1" max="999999999" required placeholder="PR 编号"><button>打开</button></form>
+        <label><span data-i18n="pulls.stateLabel">状态</span> <select id="state"><option value="open" data-i18n="pulls.stateOpen">开放中</option><option value="closed" data-i18n="pulls.stateClosed">已关闭 / 已合并</option><option value="all" data-i18n="pulls.stateAll">全部</option></select></label>
+        <form id="find"><label for="number" class="sr-only" data-i18n="pulls.numberLabel">PR 编号</label><input id="number" type="number" min="1" max="999999999" required data-i18n-placeholder="pulls.numberPlaceholder" placeholder="PR 编号"><button data-i18n="pulls.openButton">打开</button></form>
       </div>
       <ul id="pull-list" class="pull-list"></ul>
-      <div class="pull-toolbar pagination"><button id="previous">上一页</button><button id="next">下一页</button></div>
+      <div class="pull-toolbar pagination"><button id="previous" data-i18n="pagination.prev">上一页</button><button id="next" data-i18n="pagination.next">下一页</button></div>
     </section>
     <section id="detail" hidden>
       <h1 id="title"></h1>
       <div class="pull-toolbar">
         <div id="metadata"></div>
-        <a id="github">在 GitHub 查看 ↗</a>
+        <a id="github" data-i18n="pulls.viewOnGitHub">在 GitHub 查看 ↗</a>
       </div>
-      <nav class="pull-tabs" aria-label="PR 详情">
-        <a id="translations">译文变更</a>
-        <a id="discussion">讨论</a>
-        <a id="files">文件变更</a>
-        <button id="refresh">刷新</button>
+      <nav class="pull-tabs" data-i18n-aria-label="pulls.tabsAria" aria-label="PR 详情">
+        <a id="translations" data-i18n="pulls.tabTranslations">译文变更</a>
+        <a id="discussion" data-i18n="pulls.tabDiscussion">讨论</a>
+        <a id="files" data-i18n="pulls.tabFiles">文件变更</a>
+        <button id="refresh" data-i18n="pulls.refresh">刷新</button>
       </nav>
       <div id="content" aria-live="polite"></div>
       <section id="comment-box" class="pull-review" hidden>
-        <h2>发表评论</h2>
+        <h2 data-i18n="pulls.commentHeading">发表评论</h2>
         <form id="comment-form">
-          <label for="comment-body">评论</label>
+          <label for="comment-body" data-i18n="pulls.commentLabel">评论</label>
           <textarea id="comment-body" rows="4" maxlength="10000" required></textarea>
-          <div class="pull-toolbar"><button class="primary">发表评论</button></div>
+          <div class="pull-toolbar"><button class="primary" data-i18n="pulls.commentSubmit">发表评论</button></div>
           <p class="error" role="alert" hidden></p>
         </form>
       </section>
       <section id="review-box" class="pull-review" hidden>
-        <h2>审核译文</h2>
+        <h2 data-i18n="pulls.reviewHeading">审核译文</h2>
         <p id="review-hint"></p>
-        <label for="review-body">审核说明</label>
+        <label for="review-body" data-i18n="pulls.reviewBodyLabel">审核说明</label>
         <textarea id="review-body" rows="4" maxlength="10000"></textarea>
         <div class="pull-toolbar">
-          <button id="reject">请求修改</button>
-          <button id="approve" class="primary">批准</button>
-          <button id="merge" class="primary" hidden>合并 PR</button>
+          <button id="reject" data-i18n="pulls.reject">请求修改</button>
+          <button id="approve" class="primary" data-i18n="pulls.approve">批准</button>
+          <button id="merge" class="primary" data-i18n="pulls.merge" hidden>合并 PR</button>
         </div>
       </section>
     </section>
@@ -69,17 +70,17 @@
     <form method="dialog">
       <h2 id="confirm-title"></h2>
       <p id="confirm-description"></p>
-      <div class="dialog-actions"><button value="cancel">返回</button><button id="confirm-action" value="confirm" class="primary">确认</button></div>
+      <div class="dialog-actions"><button value="cancel" data-i18n="dialog.cancel">返回</button><button id="confirm-action" value="confirm" class="primary" data-i18n="pulls.confirm">确认</button></div>
     </form>
   </dialog>
   <dialog id="edit-translation">
     <form method="dialog">
-      <h2>编辑新译文</h2>
+      <h2 data-i18n="pulls.editTitle">编辑新译文</h2>
       <p id="edit-source" class="source-text"></p>
       <div id="edit-forms"></div>
       <p id="edit-error" class="error" role="alert" hidden></p>
-      <div class="dialog-actions"><button id="edit-cancel" value="cancel">返回</button>
-        <button id="edit-save" type="button" class="primary">提交到 PR</button></div>
+      <div class="dialog-actions"><button id="edit-cancel" value="cancel" data-i18n="dialog.cancel">返回</button>
+        <button id="edit-save" type="button" class="primary" data-i18n="pulls.editSave">提交到 PR</button></div>
     </form>
   </dialog>
 </body>

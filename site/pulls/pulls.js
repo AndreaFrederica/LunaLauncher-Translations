@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { showTranslations } from './translation-view.js?v=2';
+import { showTranslations } from './translation-view.js?v=3';
+import { applyI18n, getUiLang, mountLanguageSwitcher, t } from '../ui-i18n.js?v=1';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -7,9 +8,7 @@ const number = /^[1-9]\d{0,8}$/.test(query.get('pr') ?? '') ? Number(query.get('
 const tab = query.get('tab') === 'diff' ? 'files' : query.get('tab') === 'discussion' ? 'discussion' : 'translations';
 const githubRoot = 'https://github.com/ProjectLuna-org/LunaLauncher-Translations';
 const endpoint = `/api/pulls/${number}`;
-const stateNames = { open: '开放中', closed: '已关闭', merged: '已合并', draft: '草稿',
-  APPROVED: '已批准', CHANGES_REQUESTED: '请求修改', DISMISSED: '已撤销审核', COMMENTED: '审核评论' };
-const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
+let date = new Intl.DateTimeFormat(getUiLang(), { dateStyle: 'medium', timeStyle: 'short' });
 let page = 1;
 let sequence = 0;
 let prInfo;
@@ -35,7 +34,9 @@ function link(text, href) {
 }
 
 function badge(state) {
-  return el('span', stateNames[state] ?? '审核', 'pull-label ' + state.toLowerCase());
+  const key = 'pulls.stateBadge.' + state;
+  const label = t(key) === key ? t('pulls.stateBadge.default') : t(key);
+  return el('span', label, 'pull-label ' + state.toLowerCase());
 }
 
 function notice(text) {
@@ -46,7 +47,7 @@ function notice(text) {
 async function api(path, options) {
   const response = await fetch(path, { cache: 'no-store', ...options });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? '无法读取 PR。');
+  if (!response.ok) throw new Error(result.error ?? t('pulls.errorRead'));
   return result;
 }
 
@@ -58,7 +59,7 @@ async function loadList() {
   const version = ++sequence;
   const list = $('pull-list');
   $('previous').disabled = $('next').disabled = true;
-  list.replaceChildren(el('li', '正在加载…'));
+  list.replaceChildren(el('li', t('pulls.loading')));
   notice('');
   try {
     const { pulls, hasNext } = await api(`/api/pulls?state=${$('state').value}&page=${page}`);
@@ -69,7 +70,7 @@ async function loadList() {
         link(pr.title, `?pr=${pr.number}`), el('p', metadata(pr), 'pull-meta'));
       return row;
     }));
-    if (!pulls.length) list.append(el('li', '没有符合条件的 PR。'));
+    if (!pulls.length) list.append(el('li', t('pulls.none')));
     $('previous').disabled = page === 1;
     $('next').disabled = !hasNext;
   } catch (error) {
@@ -103,7 +104,7 @@ function comment(message) {
   if (message.url) header.append(link('GitHub ↗', githubLink(message)));
   card.append(header);
   if (message.kind === 'inline') {
-    card.append(el('p', message.path + (message.line ? ` · 第 ${message.line} 行` : ''), 'pull-comment-body'));
+    card.append(el('p', message.path + (message.line ? t('pulls.lineNumber', { line: message.line }) : ''), 'pull-comment-body'));
     if (message.hunk && !message.reply) card.append(diff(message.hunk));
   }
   if (message.body) card.append(el('p', message.body, 'pull-comment-body'));
@@ -119,8 +120,8 @@ function comment(message) {
     field.required = true;
     field.maxLength = 10000;
     field.rows = 3;
-    field.setAttribute('aria-label', '回复行内评论');
-    const send = el('button', '发送回复');
+    field.setAttribute('aria-label', t('pulls.inlineReplyAria'));
+    const send = el('button', t('pulls.sendReply'));
     const error = el('p', null, 'error');
     error.setAttribute('role', 'alert');
     error.hidden = true;
@@ -129,7 +130,7 @@ function comment(message) {
       event.preventDefault();
       postComment(form, field, message.id);
     });
-    reply.append(el('summary', '回复'), form);
+    reply.append(el('summary', t('pulls.reply')), form);
     card.append(reply);
   }
   return card;
@@ -147,7 +148,7 @@ async function postComment(form, field, thread) {
       body: JSON.stringify({ body, thread }) });
     field.value = '';
     await loadDetail();
-    notice('已发到 GitHub。');
+    notice(t('pulls.postedToGitHub'));
   } catch (problem) {
     error.textContent = problem.message;
     error.hidden = false;
@@ -165,8 +166,8 @@ function renderCommentAccess() {
 function showFileSelector(content, pr, files, version) {
   const supported = files.filter(file => file.kind);
   if (!supported.length) {
-    content.replaceChildren(el('p', '这个 PR 没有可按词条显示的语言文件。', 'empty'),
-      link('查看文件差异', `?pr=${number}&tab=diff`));
+    content.replaceChildren(el('p', t('pulls.noCatalogFiles'), 'empty'),
+      link(t('pulls.viewFileDiff'), `?pr=${number}&tab=diff`));
     return;
   }
   const selector = el('select');
@@ -177,11 +178,11 @@ function showFileSelector(content, pr, files, version) {
     return option;
   }));
   if (supported.some(file => file.name === editedFile)) selector.value = editedFile;
-  const label = el('label', '语言文件 ');
+  const label = el('label', t('pulls.languageFileLabel'));
   label.htmlFor = selector.id;
   label.append(selector);
   const toolbar = el('div', null, 'pull-toolbar');
-  toolbar.append(label, link('查看文件差异', `?pr=${number}&tab=diff`));
+  toolbar.append(label, link(t('pulls.viewFileDiff'), `?pr=${number}&tab=diff`));
   const rows = el('div');
   content.replaceChildren(toolbar, rows);
   let selection = 0;
@@ -190,11 +191,11 @@ function showFileSelector(content, pr, files, version) {
     const file = selector.value;
     revisions = null;
     renderReview();
-    rows.replaceChildren(el('p', '正在加载词条…', 'empty'));
+    rows.replaceChildren(el('p', t('entries.loading'), 'empty'));
     try {
       const result = await api(endpoint + '/translations?' + new URLSearchParams({ file }));
       if (version !== sequence || current !== selection) return;
-      if (result.head !== pr.head || result.base !== pr.base) throw new Error('PR 已更新，请刷新页面。');
+      if (result.head !== pr.head || result.base !== pr.base) throw new Error(t('pulls.prUpdated'));
       await accountReady;
       if (version !== sequence || current !== selection) return;
       const canEdit = pr.canEdit || (pr.editableByAuthor && account?.id === pr.authorID);
@@ -215,7 +216,7 @@ function openTranslationEdit(row, file, head) {
   $('edit-source').textContent = row.source ?? row.note;
   $('edit-error').hidden = true;
   $('edit-forms').replaceChildren(...row.proposed.values.map((value, index) => {
-    const label = el('label', row.plural ? '复数形式 ' + (index + 1) : '新译文');
+    const label = el('label', row.plural ? t('editor.pluralForm', { index: index + 1 }) : t('pulls.newTranslation'));
     const field = el('textarea');
     field.value = value;
     field.rows = 4;
@@ -234,8 +235,8 @@ function renderReview() {
   $('review-body').hidden = $('review-body').labels[0].hidden = $('approve').hidden = $('reject').hidden = ownPull;
   $('merge').hidden = !ownPull;
   $('review-body').disabled = $('approve').disabled = $('reject').disabled = $('merge').disabled = !revisions || submitting;
-  $('review-hint').replaceChildren(!revisions ? link('先查看译文变更', `?pr=${number}`)
-    : ownPull ? '你可以按 GitHub 的分支规则合并这个 PR。' : '审核将关联你查看的提交版本。');
+  $('review-hint').replaceChildren(!revisions ? link(t('pulls.viewTranslationsFirst'), `?pr=${number}`)
+    : ownPull ? t('pulls.mergeHint') : t('pulls.reviewHint'));
 }
 
 async function loadDetail() {
@@ -244,7 +245,7 @@ async function loadDetail() {
   revisions = null;
   $('refresh').disabled = true;
   renderReview();
-  content.replaceChildren(el('p', '正在加载…', 'empty'));
+  content.replaceChildren(el('p', t('pulls.loading'), 'empty'));
   notice('');
   try {
     const [pr, result] = await Promise.all([
@@ -255,7 +256,7 @@ async function loadDetail() {
     $('title').textContent = pr.title + ' #' + pr.number;
     $('metadata').replaceChildren(badge(pr.draft && pr.state === 'open' ? 'draft' : pr.state),
       el('span', `@${pr.author ?? 'ghost'} · ${pr.headBranch} → ${pr.baseBranch}`, 'pull-meta'));
-    $('files').textContent = `文件变更 (${pr.files})`;
+    $('files').textContent = t('pulls.tabFilesCount', { count: pr.files });
     if (tab === 'translations') {
       await showFileSelector(content, pr, result.files, version);
       if (version !== sequence) return;
@@ -266,17 +267,17 @@ async function loadDetail() {
         summary.append(el('strong', file.name), el('span', `+${file.additions}`, 'plus'), ' ', el('span', `−${file.deletions}`, 'minus'));
         card.append(summary);
         card.open = result.files.length === 1;
-        const showPatch = () => card.append(file.patch ? diff(file.patch) : el('p', '请在 GitHub 查看此文件的完整差异。', 'empty'));
+        const showPatch = () => card.append(file.patch ? diff(file.patch) : el('p', t('pulls.viewFullDiffOnGitHub'), 'empty'));
         if (card.open) showPatch();
         else card.addEventListener('toggle', showPatch, { once: true });
         return card;
       }));
       if (result.head === pr.head && result.base === pr.base) revisions = { head: result.head, base: result.base };
     } else {
-      content.replaceChildren(comment({ author: pr.author, date: pr.createdAt, body: pr.body || '没有说明。' }),
+      content.replaceChildren(comment({ author: pr.author, date: pr.createdAt, body: pr.body || t('pulls.noDescription') }),
         ...result.messages.map(comment));
     }
-    if (result.partial) content.append(link('在 GitHub 查看完整记录 ↗', pr.url));
+    if (result.partial) content.append(link(t('pulls.viewFullHistory'), pr.url));
     renderCommentAccess();
     renderReview();
   } catch (error) {
@@ -303,6 +304,13 @@ async function loadAccountState() {
   }
 }
 
+applyI18n(document);
+mountLanguageSwitcher($('ui-lang'), () => {
+  date = new Intl.DateTimeFormat(getUiLang(), { dateStyle: 'medium', timeStyle: 'short' });
+  if (number) loadDetail();
+  else loadList();
+});
+
 if (number) {
   $('detail').hidden = $('back').hidden = false;
   $('login').href += '?pr=' + number + (tab === 'discussion' ? '&tab=discussion' : tab === 'files' ? '&tab=diff' : '');
@@ -325,7 +333,7 @@ if (number) {
       editedFile = file;
       $('edit-translation').close();
       await loadDetail();
-      notice('新译文已提交到 PR。');
+      notice(t('pulls.editSubmitted'));
     } catch (problem) {
       error.textContent = problem.message;
       error.hidden = false;
@@ -335,19 +343,18 @@ if (number) {
     event.preventDefault();
     postComment(event.currentTarget, $('comment-body'));
   });
-  for (const [id, event, title] of [['approve', 'APPROVE', '批准 PR'],
-    ['reject', 'REQUEST_CHANGES', '请求修改'], ['merge', 'MERGE', '合并 PR']]) {
+  for (const [id, event] of [['approve', 'APPROVE'], ['reject', 'REQUEST_CHANGES'], ['merge', 'MERGE']]) {
     $(id).addEventListener('click', () => {
       if (event === 'REQUEST_CHANGES' && !$('review-body').value.trim()) {
-        notice('请填写请求修改的原因。');
+        notice(t('pulls.reasonRequired'));
         $('review-body').focus();
         return;
       }
       reviewEvent = event;
-      $('confirm-title').textContent = `${title} #${number}`;
+      $('confirm-title').textContent = t('pulls.confirmTitle.' + event, { number });
       $('confirm-description').textContent = event === 'MERGE'
-        ? `将通过 GitHub 把这个 PR 合并到 ${prInfo.baseBranch}。` : '审核会以当前 GitHub 账户的身份发布到这个 PR。';
-      $('confirm-action').textContent = event === 'MERGE' ? '确认合并' : '发布审核';
+        ? t('pulls.confirmMergeDesc', { branch: prInfo.baseBranch }) : t('pulls.confirmReviewDesc');
+      $('confirm-action').textContent = event === 'MERGE' ? t('pulls.confirmMergeAction') : t('pulls.confirmReviewAction');
       $('confirm-review').returnValue = 'cancel';
       $('confirm-review').showModal();
     });
@@ -367,10 +374,10 @@ if (number) {
           prInfo.state = 'merged';
           $('metadata').firstChild.replaceWith(badge('merged'));
         }
-        notice('PR 已合并。');
+        notice(t('pulls.mergedNotice'));
       } else {
         $('review-body').value = '';
-        notice('已发布审核。可在「讨论」中查看。');
+        notice(t('pulls.reviewedNotice'));
       }
     } catch (error) { notice(error.message); }
     finally { submitting = false; renderReview(); }
@@ -388,5 +395,5 @@ if (number) {
   });
   loadList();
 }
-if (query.has('auth')) notice('GitHub 登录未完成，请重新登录。');
+if (query.has('auth')) notice(t('pulls.authIncomplete'));
 const accountReady = loadAccountState();

@@ -4,26 +4,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Luna Launcher 翻译</title>
+  <title data-i18n="page.workbenchTitle">Luna Launcher 翻译</title>
   <link rel="stylesheet" href="/workbench.css?v=4">
-  <script type="module" src="/workbench.js?v=5"></script>
+  <script type="module" src="/workbench.js?v=6"></script>
 </head>
 <body>
   <header class="site-header">
-    <div class="brand"><span class="brand-mark" aria-hidden="true">◐</span><span>Luna Launcher</span><span class="brand-section">翻译</span></div>
-    <nav aria-label="项目链接">
-      <a href="/pulls/">翻译 PR</a>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◐</span><span>Luna Launcher</span><span class="brand-section" data-i18n="brand.section">翻译</span></div>
+    <nav data-i18n-aria-label="nav.label" aria-label="项目链接">
+      <a href="/pulls/" data-i18n="nav.pulls">翻译 PR</a>
       <a href="https://github.com/ProjectLuna-org/LunaLauncher-Translations">GitHub</a>
-      <a id="login" class="button" href="/api/auth/login" hidden>登录 GitHub</a>
+      <select id="ui-lang" data-i18n-aria-label="nav.uiLang" aria-label="界面语言"></select>
+      <a id="login" class="button" href="/api/auth/login" data-i18n="nav.login" hidden>登录 GitHub</a>
       <span id="identity" hidden></span>
-      <button id="logout" hidden>退出</button>
+      <button id="logout" data-i18n="nav.logout" hidden>退出</button>
     </nav>
   </header>
   <main>
-    <section class="workspace-bar" aria-label="翻译选择">
-      <label>项目 <select id="project"><option value="classic">Classic UI</option><option value="neo">NeoUI</option></select></label>
-      <label>语言 <select id="locale" disabled></select></label>
-      <div class="coverage" role="group" aria-label="翻译进度">
+    <section class="workspace-bar" data-i18n-aria-label="bar.label" aria-label="翻译选择">
+      <label><span data-i18n="bar.project">项目</span> <select id="project"><option value="classic">Classic UI</option><option value="neo">NeoUI</option></select></label>
+      <label><span data-i18n="bar.locale">语言</span> <select id="locale" disabled></select></label>
+      <div class="coverage" role="group" data-i18n-aria-label="bar.coverageLabel" aria-label="翻译进度">
         <span id="coverage-bar" class="coverage-bar" aria-hidden="true"></span>
         <span id="progress-label" class="status done" hidden></span>
         <button id="draft-count" class="status draft" type="button" hidden></button>
@@ -31,55 +32,55 @@
         <span id="unfinished-label" class="status unfinished" hidden></span>
         <span id="missing-label" class="status missing" hidden></span>
       </div>
-      <button id="review" class="primary" disabled>提交 PR</button>
+      <button id="review" class="primary" data-i18n="bar.review" disabled>提交 PR</button>
     </section>
     <div id="my-pulls" class="my-pulls" hidden></div>
     <p id="notice" class="notice" role="status" hidden></p>
     <div class="workspace">
-      <aside class="groups" aria-label="组件">
-        <h2>组件 <span>已翻译 / 总数</span></h2>
+      <aside class="groups" data-i18n-aria-label="groups.aria" aria-label="组件">
+        <h2><span data-i18n="groups.heading">组件</span> <span data-i18n="groups.ratioHeading">已翻译 / 总数</span></h2>
         <div id="groups"></div>
       </aside>
-      <section class="entries" aria-label="词条列表">
+      <section class="entries" data-i18n-aria-label="entries.aria" aria-label="词条列表">
         <div class="filters">
-          <label for="search" class="sr-only">搜索词条</label>
-          <input id="search" type="search" placeholder="搜索原文、译文或键…" autocomplete="off">
-          <label for="filter" class="sr-only">词条状态</label>
+          <label for="search" class="sr-only" data-i18n="entries.searchLabel">搜索词条</label>
+          <input id="search" type="search" data-i18n-placeholder="entries.searchPlaceholder" placeholder="搜索原文、译文或键…" autocomplete="off">
+          <label for="filter" class="sr-only" data-i18n="entries.filterLabel">词条状态</label>
           <select id="filter">
-            <option value="all">全部状态</option>
-            <option value="missing">未翻译</option>
-            <option value="unfinished">待核对</option>
-            <option value="done">已翻译</option>
-            <option value="draft">有草稿</option>
-            <option value="pending">待合入</option>
+            <option value="all" data-i18n="entries.filterAll">全部状态</option>
+            <option value="missing" data-i18n="entries.filterMissing">未翻译</option>
+            <option value="unfinished" data-i18n="entries.filterUnfinished">待核对</option>
+            <option value="done" data-i18n="entries.filterDone">已翻译</option>
+            <option value="draft" data-i18n="entries.filterDraft">有草稿</option>
+            <option value="pending" data-i18n="entries.filterPending">待合入</option>
           </select>
         </div>
-        <div id="entry-labels" class="entry-labels"><span>原文</span><span>状态</span></div>
-        <div id="entries" class="entry-list" aria-label="搜索结果"></div>
+        <div id="entry-labels" class="entry-labels"><span data-i18n="entries.colSource">原文</span><span data-i18n="entries.colStatus">状态</span></div>
+        <div id="entries" class="entry-list" data-i18n-aria-label="entries.resultsAria" aria-label="搜索结果"></div>
         <footer class="pagination">
           <span id="page-label" aria-live="polite"></span>
-          <button id="page-prev" aria-label="上一页">‹</button>
-          <button id="page-next" aria-label="下一页">›</button>
+          <button id="page-prev" data-i18n-aria-label="pagination.prev" aria-label="上一页">‹</button>
+          <button id="page-next" data-i18n-aria-label="pagination.next" aria-label="下一页">›</button>
         </footer>
       </section>
-      <section id="editor" class="editor" aria-label="编辑词条">
-        <p class="empty">选择一条词条开始翻译。</p>
+      <section id="editor" class="editor" data-i18n-aria-label="editor.aria" aria-label="编辑词条">
+        <p class="empty" data-i18n="editor.empty">选择一条词条开始翻译。</p>
       </section>
     </div>
     <footer class="site-footer">
-      <a href="/index_v2.json">Classic 语言包</a>
-      <a href="/neo/index.json">NeoUI 语言包</a>
-      <a href="https://github.com/ProjectLuna-org/LunaLauncher-Translations/blob/main/NOTICE.md">许可</a>
+      <a href="/index_v2.json" data-i18n="footer.classicPack">Classic 语言包</a>
+      <a href="/neo/index.json" data-i18n="footer.neoPack">NeoUI 语言包</a>
+      <a href="https://github.com/ProjectLuna-org/LunaLauncher-Translations/blob/main/NOTICE.md" data-i18n="footer.license">许可</a>
     </footer>
   </main>
   <dialog id="submission">
     <form method="dialog">
-      <h2>提交翻译 PR</h2>
+      <h2 data-i18n="dialog.submitTitle">提交翻译 PR</h2>
       <p id="submission-summary"></p>
       <p id="submission-error" class="error" role="alert" hidden></p>
       <div class="dialog-actions">
-        <button id="cancel" value="cancel">返回</button>
-        <button id="submit" type="button" class="primary">创建 GitHub PR</button>
+        <button id="cancel" value="cancel" data-i18n="dialog.cancel">返回</button>
+        <button id="submit" type="button" class="primary" data-i18n="dialog.createPR">创建 GitHub PR</button>
       </div>
     </form>
   </dialog>
